@@ -7,6 +7,8 @@
 [![Language](https://img.shields.io/badge/Language-العربية-1f6a54)](https://salah.ly)
 
 **الموقع الأصلي:** [https://salah.ly](https://salah.ly) — مواقيت الصلاة في ليبيا
+**المعاينة الحية (Cloudflare Pages):** [https://salah-ly.pages.dev](https://salah-ly.pages.dev)
+**المستودع:** [https://github.com/Gamingmonster2/salah.ly](https://github.com/Gamingmonster2/salah.ly)
 
 ---
 
