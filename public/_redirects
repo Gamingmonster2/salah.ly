@@ -1,0 +1,7 @@
+# روابط قديمة من WordPress
+/author/admin/  /blog/  301
+/author/*       /blog/  301
+/tag/*          /blog/  301
+
+# تغذية RSS القديمة
+/feed/          /sitemap.xml  301

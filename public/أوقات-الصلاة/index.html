@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salah &#038; Ummah Dashboard</title>
+    <style>
+        :root {
+            /* Updated Colors based on user request */
+            --primary: #474E2B;       /* The requested olive green */
+            --primary-dark: #2e331c;  /* A darker shade for gradients */
+            --accent: #ffffff;        /* Kept white as requested */
+            
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            
+            /* Background tint adjusted to match new primary */
+            --bg-top: #f2f3ee; 
+            --pattern-color: rgba(71, 78, 43, 0.05);
+            
+            --font-en: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-ar: 'Tahoma', 'Arial', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: var(--font-en);
+            background: var(--bg-top);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body.rtl {
+            direction: rtl;
+            font-family: var(--font-ar);
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50vh;
+            background-image: 
+                radial-gradient(var(--pattern-color) 2px, transparent 2px),
+                radial-gradient(var(--pattern-color) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            z-index: -1;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #666;
+            margin: 0 15px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .lang-toggle {
+            cursor: pointer;
+            background: rgba(255,255,255,0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Main Display */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Mosque Graphic Area */
+        .mosque-header {
+            width: 100%;
+            height: 35vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .dome-container {
+            position: relative;
+            z-index: 2;
+            margin-bottom: -1px; /* Fix sub-pixel rendering gap */
+            filter: drop-shadow(0px -5px 10px rgba(0,0,0,0.1));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .dome-svg {
+            width: 300px;
+            height: auto;
+            display: block;
+        }
+
+        .dome-title {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Content Area (Green Section) */
+        .content-area {
+            width: 100%;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            flex: 1;
+            padding: 40px 20px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 -10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Prayer Times List */
+        .prayer-list {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px 40px;
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+        }
+
+        .prayer-item {
+            display: contents;
+            cursor: pointer;
+        }
+
+        .prayer-item:hover .p-name, 
+        .prayer-item:hover .p-time {
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            transform: scale(1.05);
+        }
+
+        .p-name {
+            text-align: right;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+        
+        .rtl .p-name { text-align: left; }
+
+        .p-time {
+            text-align: center;
+            font-weight: 600;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        .p-ampm {
+            text-align: left;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            padding-top: 4px;
+        }
+        
+        .rtl .p-ampm { text-align: right; }
+
+        .next-prayer-highlight .p-name,
+        .next-prayer-highlight .p-time {
+            color: #ffd700;
+            font-weight: 800;
+        }
+
+        /* Info Grid (Date, Qibla, Names) */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+
+        .card h3 {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Qibla Compass */
+        .compass-container {
+            width: 60px;
+            height: 60px;
+            border: 2px solid white;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .kaaba-icon {
+            font-size: 1.2rem;
+        }
+
+        .compass-arrow {
+            position: absolute;
+            width: 4px;
+            height: 25px;
+            background: #ffd700;
+            top: 5px;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Names of Allah */
+        .names-slider {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .name-arabic {
+            font-size: 1.8rem;
+            font-family: 'Amiri', serif;
+        }
+        
+        .name-meaning {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Footer / Location */
+        .location-bar {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 5px;
+        }
+
+        .location-bar:hover {
+            border-color: white;
+        }
+
+        /* New Footer Section for Sponsorship */
+        .app-footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .app-footer a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .disclaimer {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Loader */
+        .loader-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            transition: opacity 0.5s;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .nav-links { display: none; } /* Hide extra links on small mobile */
+            .mosque-header { height: 25vh; }
+            .dome-svg { width: 220px; }
+            .dome-title { font-size: 1.8rem; top: 60%; }
+            .prayer-list { font-size: 1rem; gap: 10px 20px; }
+        }
+    </style>
+  <link rel="canonical" href="https://salah.ly/أوقات-الصلاة/">
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loader-overlay" id="loader">
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <p style="margin-top: 10px;" id="loading-text">Locating&#8230;</p>
+    </div>
+
+    <div class="bg-pattern"></div>
+
+    <nav>
+        <div class="nav-links">
+            <a href="https://quran.com" target="_blank" data-i18n="quran">QURAN</a>
+            <a href="https://quranicaudio.com" target="_blank" data-i18n="audio">AUDIO</a>
+            <a href="#" class="active" data-i18n="salah">SALAH</a>
+            <a href="https://sunnah.com" target="_blank" data-i18n="sunnah">SUNNAH</a>
+        </div>
+        <div class="lang-toggle" onclick="app.toggleLang()">
+            <span id="lang-display">العربية</span>
+        </div>
+    </nav>
+
+    <main>
+        <div class="mosque-header">
+            <div class="dome-container">
+                <h1 class="dome-title" data-i18n="salahTitle">SALAH</h1>
+                <!-- SVG Mosque Dome - Updated Colors -->
+                <svg class="dome-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+                            <feOffset dx="0" dy="0" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3"/>
+                            </feComponentTransfer>
+                            <feMerge> 
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/> 
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- Crescent Moon -->
+                    <path d="M150 10 A 15 15 0 1 1 150 40 A 10 10 0 1 0 150 10 Z" fill="#474E2B" transform="translate(0, -5)"/>
+                    <line x1="150" y1="40" x2="150" y2="60" stroke="#474E2B" stroke-width="4"/>
+                    <circle cx="150" cy="65" r="6" fill="#474E2B"/>
+                    
+                    <!-- Dome Shape -->
+                    <path d="M 30 200 
+                             C 30 150, 80 80, 150 70 
+                             C 220 80, 270 150, 270 200 
+                             Z" fill="#474E2B" filter="url(#shadow)"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <!-- Prayer Times -->
+            <div class="prayer-list" id="prayer-list">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <!-- Location & Qibla -->
+                <div class="card">
+                    <h3 data-i18n="qibla">Qibla Direction</h3>
+                    <div class="compass-container">
+                        <div class="kaaba-icon">🕋</div>
+                        <div class="compass-arrow" id="qibla-arrow"></div>
+                    </div>
+                    <p id="qibla-text" style="margin-top: 5px; font-size: 0.8rem;">&#8211;°</p>
+                </div>
+
+                <!-- Date -->
+                <div class="card">
+                    <h3 data-i18n="date">Date</h3>
+                    <div style="font-size: 1.2rem; font-weight: bold;" id="hijri-date">&#8212;</div>
+                    <div style="font-size: 0.9rem; margin-top: 5px;" id="greg-date">&#8212;</div>
+                </div>
+
+                <!-- 99 Names -->
+                <div class="card">
+                    <h3 data-i18n="names">99 Names</h3>
+                    <div class="names-slider" id="names-container">
+                        <div class="name-arabic">الله</div>
+                        <div class="name-meaning">The One God</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="location-bar" onclick="app.getLocation()">
+                <span id="city-name">TRIPOLI, TB</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+            </div>
+
+            <!-- New Footer Section -->
+            <div class="app-footer">
+                <div id="sponsor-text">
+                    Sponsored by <a href="/" target="_blank">Salah.ly</a>
+                </div>
+                <div class="disclaimer" id="disclaimer-text">
+                    Beta Version: We apologize for any errors.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const app = {
+            state: {
+                lat: null,
+                lng: null,
+                lang: 'en', // 'en' or 'ar'
+                data: null,
+                qibla: 0,
+                names: [],
+                currentNameIndex: 0
+            },
+
+            i18n: {
+                en: {
+                    quran: "Quran", audio: "Audio", salah: "Salah", sunnah: "Sunnah",
+                    salahTitle: "SALAH",
+                    qibla: "Qibla Direction", date: "Hijri Date", names: "Names of Allah",
+                    fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr", 
+                    maghrib: "Maghrib", isha: "Isha", qiyam: "Qiyam",
+                    loading: "Locating...", error: "Location Access Denied. Using Default.",
+                    sponsored: "Sponsored by",
+                    disclaimer: "Beta Version: We apologize for any errors."
+                },
+                ar: {
+                    quran: "القرآن", audio: "الصوتيات", salah: "الصلاة", sunnah: "السنة",
+                    salahTitle: "الصلاة",
+                    qibla: "اتجاه القبلة", date: "التاريخ الهجري", names: "أسماء الله الحسنى",
+                    fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", 
+                    maghrib: "المغرب", isha: "العشاء", qiyam: "القيام",
+                    loading: "جاري تحديد الموقع...", error: "تعذر تحديد الموقع. استخدام الافتراضي.",
+                    sponsored: "هذا التطبيق برعاية",
+                    disclaimer: "نسخة تجريبية: يعتذر الموقع عن أي أخطاء قد تحصل."
+                }
+            },
+
+            init: function() {
+                this.getLocation();
+                // Start name rotation
+                setInterval(() => this.rotateName(), 4000);
+            },
+
+            toggleLang: function() {
+                this.state.lang = this.state.lang === 'en' ? 'ar' : 'en';
+                document.getElementById('lang-display').innerText = this.state.lang === 'en' ? 'العربية' : 'English';
+                document.body.classList.toggle('rtl', this.state.lang === 'ar');
+                this.render();
+            },
+
+            getLocation: function() {
+                const loader = document.getElementById('loader');
+                const loadText = document.getElementById('loading-text');
+                loader.classList.remove('hidden');
+                loadText.innerText = this.i18n[this.state.lang].loading;
+
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            this.state.lat = position.coords.latitude;
+                            this.state.lng = position.coords.longitude;
+                            this.fetchData();
+                        },
+                        (error) => {
+                            console.warn("Geolocation denied, using default (Mecca)");
+                            // Default to Mecca
+                            this.state.lat = 21.4225;
+                            this.state.lng = 39.8262;
+                            alert(this.i18n[this.state.lang].error);
+                            this.fetchData();
+                        }
+                    );
+                } else {
+                    this.state.lat = 21.4225;
+                    this.state.lng = 39.8262;
+                    this.fetchData();
+                }
+            },
+
+            fetchData: async function() {
+                try {
+                    const date = new Date();
+                    const dateStr = `${date.getDate()}-${date.getMonth()+1}-${date.getFullYear()}`;
+                    
+                    // 1. Fetch Prayer Times & Hijri
+                    const timesRes = await fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${this.state.lat}&longitude=${this.state.lng}&method=2`);
+                    const timesData = await timesRes.json();
+                    this.state.data = timesData.data;
+
+                    // 2. Fetch Qibla
+                    const qiblaRes = await fetch(`https://api.aladhan.com/v1/qibla/${this.state.lat}/${this.state.lng}`);
+                    const qiblaData = await qiblaRes.json();
+                    this.state.qibla = qiblaData.data.direction;
+
+                    // 3. Fetch Names of Allah (Cache logic simulated)
+                    if(this.state.names.length === 0) {
+                        const namesRes = await fetch('https://api.aladhan.com/v1/asmaAlHusna');
+                        const namesData = await namesRes.json();
+                        this.state.names = namesData.data;
+                    }
+
+                    // Reverse Geocoding (Simple approximation or just coords if no API key)
+                    document.getElementById('city-name').innerText = `${this.state.lat.toFixed(2)}, ${this.state.lng.toFixed(2)}`;
+
+                    this.render();
+                    document.getElementById('loader').classList.add('hidden');
+
+                } catch (e) {
+                    console.error("API Error", e);
+                    document.getElementById('loading-text').innerText = "Connection Error";
+                }
+            },
+
+            formatTime: function(time24) {
+                if(!time24) return "";
+                // Remove timezone suffix if exists (e.g., (EST))
+                time24 = time24.split(' ')[0];
+                const [hours, minutes] = time24.split(':');
+                const h = parseInt(hours);
+                const suffix = h >= 12 ? 'PM' : 'AM';
+                const h12 = h % 12 || 12;
+                return { time: `${h12}:${minutes}`, suffix: suffix };
+            },
+
+            render: function() {
+                if (!this.state.data) return;
+
+                const t = this.i18n[this.state.lang];
+                const timings = this.state.data.timings;
+                const hijri = this.state.data.date.hijri;
+                const greg = this.state.data.date.gregorian;
+
+                // Update Static Text
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if(t[key]) el.innerText = t[key];
+                });
+
+                // Update Footer Text
+                document.getElementById('sponsor-text').innerHTML = `${t.sponsored} <a href="/" target="_blank">Salah.ly</a>`;
+                document.getElementById('disclaimer-text').innerText = t.disclaimer;
+
+                // Render Prayer List
+                const list = document.getElementById('prayer-list');
+                list.innerHTML = '';
+                
+                const prayers = [
+                    { key: 'fajr', api: 'Fajr' },
+                    { key: 'sunrise', api: 'Sunrise' },
+                    { key: 'dhuhr', api: 'Dhuhr' },
+                    { key: 'asr', api: 'Asr' },
+                    { key: 'maghrib', api: 'Maghrib' },
+                    { key: 'isha', api: 'Isha' },
+                    { key: 'qiyam', api: 'Firstthird' } // Approximation for Qiyam/Midnight logic
+                ];
+
+                // Determine next prayer
+                const now = new Date();
+                const currentTime = now.getHours() * 60 + now.getMinutes();
+                let nextPrayerFound = false;
+
+                prayers.forEach(p => {
+                    const timeObj = this.formatTime(timings[p.api]);
+                    
+                    // Highlight logic (simplistic comparison)
+                    let isNext = false;
+                    const [ph, pm] = timings[p.api].split(':').map(Number);
+                    const pTimeVal = ph * 60 + pm;
+                    
+                    if (!nextPrayerFound && pTimeVal > currentTime) {
+                        isNext = true;
+                        nextPrayerFound = true;
+                    }
+
+                    const row = document.createElement('div');
+                    row.className = `prayer-item ${isNext ? 'next-prayer-highlight' : ''}`;
+                    row.innerHTML = `
+                        <div class="p-name">${t[p.key]}</div>
+                        <div class="p-time">${timeObj.time}</div>
+                        <div class="p-ampm">${timeObj.suffix}</div>
+                    `;
+                    list.appendChild(row);
+                });
+
+                // Update Qibla
+                document.getElementById('qibla-arrow').style.transform = `translateX(-50%) rotate(${this.state.qibla}deg)`;
+                document.getElementById('qibla-text').innerText = `${Math.round(this.state.qibla)}°`;
+
+                // Update Date
+                document.getElementById('hijri-date').innerText = `${hijri.day} ${hijri.month.en} ${hijri.year}`;
+                if(this.state.lang === 'ar') {
+                    document.getElementById('hijri-date').innerText = `${hijri.day} ${hijri.month.ar} ${hijri.year}`;
+                }
+                document.getElementById('greg-date').innerText = `${greg.weekday.en}, ${greg.date}`;
+
+                // Render initial Name
+                this.rotateName();
+            },
+
+            rotateName: function() {
+                if(this.state.names.length === 0) return;
+                
+                const container = document.getElementById('names-container');
+                const nameObj = this.state.names[this.state.currentNameIndex];
+                
+                // Fade out effect
+                container.style.opacity = 0;
+                
+                setTimeout(() => {
+                    container.innerHTML = `
+                        <div class="name-arabic">${nameObj.name}</div>
+                        <div class="name-meaning">${this.state.lang === 'en' ? nameObj.en.meaning : 'الله جل جلاله'}</div>
+                    `;
+                    container.style.opacity = 1;
+                    
+                    this.state.currentNameIndex = (this.state.currentNameIndex + 1) % this.state.names.length;
+                }, 300);
+            }
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>

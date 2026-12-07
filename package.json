@@ -1,0 +1,25 @@
+{
+  "name": "salah-ly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "موقع مواقيت الصلاة في ليبيا — موقع ثابت (Static Site) مبني من WordPress ومهيأ للنشر على Cloudflare Pages.",
+  "keywords": [
+    "مواقيت الصلاة",
+    "أوقات الصلاة",
+    "سلا لي",
+    "salah.ly",
+    "مواقيت الصلاة في ليبيا",
+    "prayer times",
+    "static site",
+    "cloudflare pages"
+  ],
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "wrangler pages deploy public --project-name salah-ly --branch main",
+    "deploy:preview": "wrangler pages deploy public --project-name salah-ly --branch preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}
